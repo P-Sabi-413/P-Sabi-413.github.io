@@ -53,14 +53,34 @@
       </ul>
     </section>
 
-    <!-- ===== 컨퍼런스 목록 (나중에 채우기) ===== -->
+    <!-- ===== 컨퍼런스 목록 ===== -->
     <section class="list-block" id="conferences">
       <div class="list-head">
         <h2>컨퍼런스</h2>
-        <span>0건</span>
+        <span>1건</span>
       </div>
-      <ul class="post-list">
-        <li class="empty">아직 작성된 컨퍼런스 기록이 없습니다.</li>
+
+      <!--
+        새 컨퍼런스 추가 방법
+        1) ai-dfir-injection 폴더를 통째로 복사해서 폴더 이름을 바꾸고, 안의 index.html 내용을 채웁니다.
+        2) 아래 <li> ... </li> 덩어리 하나를 복사해 맨 위에 붙이고,
+           href(폴더이름/), 연도, 제목, 행사명, 요약, 태그를 바꿉니다.
+        3) 위의 "1건" 숫자도 바꿔 주세요.
+      -->
+      <ul class="paper-list">
+        <li>
+          <a href="ai-dfir-injection/">
+            <span class="year">2026</span>
+            <div>
+              <h3>AI 기반 DFIR 환경의 프롬프트 인젝션</h3>
+              <p class="venue">
+Black Hat</p>
+              <p class="summary">DFIR 워크플로우에 통합된 AI 에이전트를 노린 구조화된 데이터 경계 오염 공격(Hide · Misread · Exploit)과 심층 방어 전략</p>
+              <span class="tag">DFIR</span><span class="tag">AI Agent</span><span class="tag">Prompt Injection</span>
+            </div>
+            <span class="arrow">→</span>
+          </a>
+        </li>
       </ul>
     </section>
   </main>
