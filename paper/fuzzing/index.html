@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuzzing &amp; Fuzzer — 413.log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+  <link rel="icon" href="../../assets/logo.png" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+</head>
+<body>
+  <script src="../../assets/menu.js" data-root="../../"></script>
+
+  <main class="page-wrap">
+    <a class="back" href="../#docs">← 기술문서 목록으로</a>
+
+    <p class="eyebrow display">TECH DOC · FUZZING</p>
+    <h1>Fuzzing &amp; Fuzzer</h1>
+    <p class="lead">퍼징의 개념과 과정, 그리고 다섯 가지 퍼저 비교</p>
+    <p class="post-date">게시일 <time datetime="2026-12-01">2026.12.01</time></p>
+    <span class="tag">Fuzzing</span><span class="tag">AFL++</span><span class="tag">libFuzzer</span>
+
+    <!-- ===== 본문 ===== -->
+    <article class="article">
+
+      <!-- ===== 1 ===== -->
+      <h2>1. 퍼징 &amp; 퍼저의 개념 및 목적</h2>
+      <table class="meta">
+        <tr><th>퍼징(Fuzzing)</th><td>프로그램에 다양한 입력값을 자동으로 전달하고, 그에 따른 반응을 관찰하여 오류나 예상하지 못한 동작을 찾아내는 소프트웨어 테스트 기법</td></tr>
+        <tr><th>퍼저(Fuzzer)</th><td>퍼징을 수행하는 도구</td></tr>
+      </table>
+      <div class="tldr">
+        <strong>퍼징의 최종 목적</strong>
+        애플리케이션 버그 탐지
+      </div>
+
+      <!-- ===== 2 ===== -->
+      <h2>2. 퍼징 과정</h2>
+      <p>보통 다음 세 단계를 반복 실행한다.</p>
+      <ol>
+        <li><b>새 입력 생성</b> (fuzzing engine)</li>
+        <li><b>입력값을 사용하여 테스트 대상 인터페이스 또는 코드를 실행</b> (fuzz target function)</li>
+        <li><b>테스트 중인 코드에 비정상적인 상태가 있는지 모니터링</b> (계측)</li>
+      </ol>
+
+      <!-- ===== 3 ===== -->
+      <h2>3. 퍼징 대상</h2>
+      <p>애플리케이션을 퍼징하기로 결정한 후에는 어떠한 부분을 구체적으로 퍼징할지 식별해야 한다.</p>
+      <ul>
+        <li>기본적으로 <b>검증되지 않은 외부 입력에 노출된 모든 코드</b>가 퍼징의 주요 후보</li>
+        <li>쉽게 말하면, 외부에서 전달된 입력값을 처리하는 부분을 찾아 퍼징 대상으로 선정해야 한다.</li>
+      </ul>
+      <table class="meta">
+        <tr><th>입력 파서 및 엔트리 포인트<br />(Input Parsers)</th><td>
+          <ul>
+            <li><b>입력 파서(Input Parser)</b>: 프로그램에 전달된 입력값의 형식과 구조를 분석하고 해석하는 부분</li>
+            <li><b>엔트리 포인트(Entry Point)</b>: 외부 입력값이 프로그램 내부로 들어오는 진입 지점</li>
+          </ul>
+        </td></tr>
+        <tr><th>네트워크 노출 코드<br />(Network-exposed Code)</th><td>네트워크를 통해 외부 입력값을 전달받는 코드</td></tr>
+      </table>
+
+      <!-- ===== 4 ===== -->
+      <h2>4. 퍼징의 종류</h2>
+      <table class="meta">
+        <tr><th>변이 기반 퍼징<br />(Mutation based fuzzing)</th><td>기존 데이터 샘플(테스트 코퍼스)을 변형하여 테스트 데이터를 생성</td></tr>
+        <tr><th>생성 기반 퍼징<br />(Generation based fuzzing)</th><td>입력 모델을 바탕으로 새로운 테스트 데이터를 생성</td></tr>
+        <tr><th>가이드형 퍼징<br />(Guided fuzzing)</th><td>입력값을 변형하여 프로그램을 테스트하는 과정에서 피드백을 활용해 테스트 입력값을 선택하고 개선하는 퍼징 방식</td></tr>
+      </table>
+
+      <!-- ===== 5 ===== -->
+      <h2>5. 퍼징이 유용한 경우</h2>
+      <ul>
+        <li>신뢰할 수 없는 소스로부터 입력을 받는 소프트웨어</li>
+        <li>복잡한 두 알고리즘의 동등성을 검증할 때</li>
+        <li>모든 입력이 신뢰할 수 있더라도 복잡한 입력을 받는 고용량 API(예: 압축 해제기)의 안정성을 검증할 때</li>
+      </ul>
+
+      <!-- ===== 6 ===== -->
+      <h2>6. 새니타이저 (Sanitizer)</h2>
+      <ul>
+        <li>퍼저 → 일반적으로 애플리케이션 <b>크래시(crash) 감지</b>를 통해 버그 탐지 여부를 판단
+          <ul>
+            <li>그러나, 보안 버그는 일반적인 실행 환경에서 즉각적인 크래시를 유발하지 않을 수 있음 ⇒ <b>Sanitizers로 한계 극복 가능</b></li>
+          </ul>
+        </li>
+      </ul>
+      <table class="meta">
+        <tr><th>Crash(크래시)</th><td>퍼징 과정에서 전달된 입력값으로 인해 테스트 대상 프로그램이 비정상적으로 종료되는 현상</td></tr>
+        <tr><th>사용 목적</th><td>미세한 잠재적 결함이 결정론적 크래시로 전환되어 버그 감지, 재현 및 수정이 용이하기 때문이다.</td></tr>
+        <tr><th>참고 사항</th><td>모든 퍼저에 존재하진 않으며, 선택적 요소이다.</td></tr>
+      </table>
+
+      <!-- ===== 7 ===== -->
+      <h2>7. 여러 종류의 Fuzzer</h2>
+      <p>몇 가지의 fuzzer에 대해 살펴보며 각 퍼저의 특징, 퍼저들 간의 차이점을 살펴보자.</p>
+
+      <h3>7-1. AFL</h3>
+      <p>코드 커버리지 기반 퍼징(Coverage-guided Fuzzing)의 초기 발전과 확산에 크게 기여한 퍼저 도구</p>
+      <table class="meta">
+        <tr><th>Coverage-guided Fuzzing</th><td>코드 커버리지(Code Coverage) 정보를 수집하고, 이를 피드백으로 활용하여 새로운 코드 실행 경로를 탐색하도록 입력값을 생성하거나 변형하는 퍼징 기법 (가이드형 퍼징 유형)</td></tr>
+      </table>
+      <h4>주요 특징</h4>
+      <ul>
+        <li>다양한 사용 목적에 맞게 여러 전문화된 변형 도구(Specialized Variants)가 개발되었다.</li>
+        <li>AFL을 기반으로 개발된 여러 도구는 기존 AFL의 기능을 개선하거나 추가 기능을 제공한다.</li>
+      </ul>
+      <h4>권장 사용 대상 및 참고 사항</h4>
+      <ul>
+        <li>기존 AFL 기반 프로젝트를 이해하거나 유지 관리하는 경우 활용할 수 있다.</li>
+        <li>새로운 프로젝트에는 일반적으로 AFL 자체를 권장하지 않는다.
+          <ul>
+            <li>Honggfuzz나 libFuzzer보다 유지 관리가 활발하지 않기 때문</li>
+          </ul>
+        </li>
+        <li>AFL++와 같은 포크(Fork)는 기존 AFL 기반 퍼저와의 호환성을 유지하면서 더 활발하게 관리되고 있음</li>
+      </ul>
+
+      <h3>7-2. AFL++</h3>
+      <p>기존 AFL을 기반으로 성능, 입력값 변이 기능 및 계측 기능 등을 개선한 퍼저 도구이다. 다양한 퍼징 방식과 실행 환경을 지원한다.</p>
+      <h4>주요 특징</h4>
+      <table class="meta">
+        <tr><th>다양한 입력값 변이 기능</th><td>여러 변이 전략을 제공하여 테스트 입력값을 생성한다.<br /><b>변이</b>: 기존 입력을 수정해 새로운 테스트 케이스를 만드는 과정</td></tr>
+        <tr><th>다양한 계측 방식</th><td>LLVM, GCC Plugin, QEMU, FRIDA 등의 계측 방식을 지원한다.</td></tr>
+        <tr><th>Persistent Mode</th><td>대상 프로그램을 반복 실행하는 과정에서 효율성을 높일 수 있도록 지원한다.</td></tr>
+        <tr><th>CmpLog</th><td>비교 연산 관련 정보를 활용하는 기능을 제공한다.</td></tr>
+        <tr><th>다양한 대상 지원</th><td>소스 코드가 있는 프로그램뿐 아니라 바이너리 전용 대상, 네트워크 서비스, GUI 프로그램 등도 퍼징할 수 있도록 관련 기능과 문서를 제공한다.</td></tr>
+      </table>
+      <h4>권장 사용 대상 및 참고 사항</h4>
+      <ul>
+        <li>다양한 계측 방식과 변이 전략을 활용하려는 경우 적합하다.</li>
+        <li>소스 코드가 제공되는 프로그램뿐 아니라 바이너리 전용 프로그램 등 다양한 대상을 퍼징하려는 경우에도 활용할 수 있다.</li>
+        <li>기존 AFL의 포크로, AFL보다 더 많은 변이 기능과 계측 기능을 제공하며 활발하게 유지 관리되고 있다.</li>
+      </ul>
+
+      <h3>7-3. Jackalope</h3>
+      <p>Windows, macOS, Linux, Android 환경에서 사용할 수 있는 사용자 정의 및 분산 실행 기능을 갖춘 코드 커버리지 기반 퍼저 도구이다. 특히 소스 코드가 제공되지 않는 <b>블랙박스 바이너리(Black-box Binary)</b>를 대상으로 퍼징할 수 있도록 설계되었다.</p>
+      <h4>주요 특징</h4>
+      <table class="meta">
+        <tr><th>바이너리 계측</th><td>TinyInst를 활용하여 대상 바이너리의 실행 정보를 수집한다.</td></tr>
+        <tr><th>다양한 변이 기능</th><td>바이너리 형식에 적용할 수 있는 일반적인 변이 기능과 문법 기반 변이 엔진(Grammar-based Mutation Engine)을 제공한다.</td></tr>
+        <tr><th>입력값 전달 방식</th><td>파일 또는 공유 메모리(Shared Memory)를 통해 테스트 입력값을 전달할 수 있다.</td></tr>
+        <tr><th>분산 퍼징</th><td>단일 컴퓨터에서 여러 스레드를 사용하거나 여러 컴퓨터를 연결하여 퍼징을 수행할 수 있다.</td></tr>
+        <tr><th>사용자 정의 기능</th><td>라이브러리 형태로 활용하거나 Fuzzer 클래스를 확장하여 사용자 정의 구성 요소를 적용할 수 있다.</td></tr>
+      </table>
+      <h4>권장 사용 대상 및 참고 사항</h4>
+      <ul>
+        <li>소스 코드가 제공되지 않는 바이너리를 대상으로 퍼징하려는 경우 적합하다.</li>
+        <li>Windows 및 macOS 등에서 바이너리 퍼징을 수행하려는 경우 활용할 수 있다.</li>
+        <li>여러 컴퓨터를 연결하여 퍼징 작업을 분산하려는 경우에도 적합하다.</li>
+        <li>고급 변이 전략을 기본적으로 제공하지는 않는다. 일반적인 변이 기능을 제공하지만, 대상 프로그램에 맞는 사용자 정의 변이 기능을 구현하도록 권장한다.</li>
+        <li>Linux에서는 대상 프로그램의 소스 코드가 제공되는 경우 Sanitizer Coverage를 활용하는 방식도 지원한다.</li>
+      </ul>
+
+      <h3>7-4. libFuzzer</h3>
+      <p>단위 테스트(Unit Test)와 유사한 방식으로 퍼징 테스트를 작성할 수 있도록 지원하는 도구</p>
+      <table class="meta">
+        <tr><th>Unit Test</th><td>소프트웨어에서 가장 작은 기능 단위(함수, 메서드, 클래스 등)를 다른 코드나 외부 요소와 분리해 의도대로 작동하는지 검증하는 테스트</td></tr>
+      </table>
+      <h4>주요 특징</h4>
+      <ul>
+        <li>비교적 간단한 형태로 퍼징 테스트를 구현 가능</li>
+        <li>개발자가 테스트 대상 함수(API)를 지정하여 퍼징 테스트를 작성할 수 있다.</li>
+      </ul>
+      <h4>권장 사용 대상</h4>
+      <ul>
+        <li>퍼징을 처음 설정하는 개발자</li>
+        <li>단순한 사용 방식으로 처음 퍼징을 도입하려는 경우</li>
+      </ul>
+
+      <h3>7-5. Honggfuzz</h3>
+      <p>다양한 기능과 사용자 정의 옵션을 제공하는 퍼징 도구</p>
+      <h4>주요 특징</h4>
+      <ul>
+        <li>대상 프로그램에 입력 파일을 전달하는 방식을 지정할 수 있음
+          <ul>
+            <li>명령줄(Command Line)</li>
+            <li>표준 입력(Standard Input)</li>
+          </ul>
+        </li>
+        <li>네트워크 서버에 직접 입력을 전달하는 등 복잡한 사용자 정의 방식도 지원</li>
+        <li>다양한 기능을 제공하여 퍼징 환경을 세부적으로 설정할 수 있음</li>
+      </ul>
+      <h4>권장 사용 대상</h4>
+      <ul>
+        <li>퍼징 도구를 세부적으로 사용자 정의하려는 보안 연구자</li>
+        <li>libFuzzer의 단위 테스트와 유사한 작성 방식으로 작업하기 어려운 복잡한 프로젝트의 개발자</li>
+      </ul>
+
+      <!-- ===== 8 ===== -->
+      <h2>8. 퍼저 차이점</h2>
+      <p>다섯 퍼저는 모두 프로그램의 오류와 잠재적인 취약점을 발견하기 위한 도구이지만, 각 도구가 중점을 두는 기능과 활용 환경에는 차이가 있다.</p>
+
+      <h3>8-1. 각 퍼저의 핵심 특징 및 주요 활용 목적</h3>
+      <table class="meta">
+        <tr><th>퍼저</th><td><b>핵심 특징</b></td><td><b>주요 활용 목적</b></td></tr>
+        <tr><th>AFL</th><td>코드 커버리지 기반 퍼징의 초기 발전에 기여</td><td>기존 AFL 기반 프로젝트 이해 및 유지 관리</td></tr>
+        <tr><th>AFL++</th><td>다양한 변이 전략과 계측 방식</td><td>다양한 프로그램과 실행 환경에 대한 퍼징</td></tr>
+        <tr><th>Jackalope</th><td>블랙박스 바이너리 퍼징 및 분산 실행</td><td>소스 코드가 없는 바이너리 대상 퍼징</td></tr>
+        <tr><th>libFuzzer</th><td>단위 테스트와 유사한 테스트 작성 방식</td><td>간단한 퍼징 테스트 작성 및 도입</td></tr>
+        <tr><th>Honggfuzz</th><td>다양한 입력 전달 방식과 사용자 정의 기능</td><td>복잡한 퍼징 환경 및 입력 처리 방식 설정</td></tr>
+      </table>
+
+      <h3>8-2. 주요 차이점</h3>
+      <h4>AFL과 AFL++</h4>
+      <p>AFL++는 AFL을 기반으로 기능과 성능을 개선한 포크이다. 기존 AFL의 호환성을 유지하면서 다양한 입력값 변이 전략과 계측 방식을 추가했다는 점에서 차이가 있다.</p>
+      <h4>AFL++와 Jackalope</h4>
+      <p>두 도구 모두 코드 커버리지 기반 퍼징을 활용한다. 다만 AFL++는 다양한 계측 방식과 변이 전략을 제공하는 데 강점이 있고, Jackalope는 소스 코드가 없는 바이너리를 대상으로 하는 퍼징과 사용자 정의 및 분산 실행 기능을 강조한다.</p>
+      <h4>libFuzzer와 Honggfuzz</h4>
+      <p>libFuzzer는 단위 테스트와 유사한 방식으로 퍼징 테스트를 작성할 수 있다는 점이 특징이다. 반면 Honggfuzz는 명령줄, 표준 입력, 네트워크 서버 등 다양한 입력 전달 방식을 지원하며, 퍼징 환경을 세부적으로 사용자 정의할 수 있다는 점이 특징이다.</p>
+
+      <!-- ===== 9 ===== -->
+      <h2>9. 결론</h2>
+      <div class="tldr">
+        <strong>결론</strong>
+        퍼저를 선택할 때는 대상 프로그램의 특성과 실행 환경, 필요한 퍼징 기능 등을 종합적으로 고려해야 한다.
+      </div>
+
+      <!-- ===== 10 ===== -->
+      <h2>10. 참고자료</h2>
+      <ol>
+        <li><a href="https://github.com/AFLplusplus" target="_blank" rel="noopener">AFLplusplus (GitHub)</a></li>
+        <li><a href="https://github.com/google/fuzzing" target="_blank" rel="noopener">google/fuzzing (GitHub)</a></li>
+        <li><a href="https://github.com/googleprojectzero/Jackalope" target="_blank" rel="noopener">googleprojectzero/Jackalope (GitHub)</a></li>
+        <li><a href="https://fuchsia.googlesource.com/fuchsia/+/HEAD/docs/contribute/testing/fuzz_testing.md" target="_blank" rel="noopener">Fuchsia — Fuzz testing</a></li>
+      </ol>
+    </article>
+  </main>
+
+  <footer class="footer">© 413.log</footer>
+  <script src="../../assets/toc.js"></script>
+</body>
+</html>
