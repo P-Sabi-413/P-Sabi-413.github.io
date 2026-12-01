@@ -75,15 +75,17 @@
 
       <!--
         새 기술문서 추가 방법
+        * 왼쪽 표기: STD = 보안 지식(Study), INC = 사건사고 사례(Incident)
+        * 처음에 보이는 개수는 아래 data-limit="2" 숫자로 바꿀 수 있어요.
         1) injection 폴더를 통째로 복사해서 폴더 이름을 바꾸고, 안의 index.html 내용을 채웁니다.
         2) 아래 <li> ... </li> 덩어리 하나를 복사해 맨 위에 붙이고,
            href(폴더이름/), 연도, 제목, 설명, 태그를 바꿉니다.
         3) 위의 "5건" 숫자도 바꿔 주세요.
       -->
-      <ul class="paper-list">
+      <ul class="paper-list" data-limit="2">
         <li>
           <a href="1password-github/">
-            <span class="year">2026</span>
+            <span class="year">INC</span>
             <div>
               <h3>1Password 깃허브 계정 해킹 및 고객 정보 유출</h3>
               <p class="venue">Incident Analysis · GitHub · CI/CD</p>
@@ -95,7 +97,7 @@
         </li>
         <li>
           <a href="outlook-agreetosteal/">
-            <span class="year">2026</span>
+            <span class="year">INC</span>
             <div>
               <h3>아웃룩 추가 기능 악용한 MS 계정 탈취 사건</h3>
               <p class="venue">Incident Analysis · AgreeToSteal</p>
@@ -107,7 +109,7 @@
         </li>
         <li>
           <a href="coupang-breach/">
-            <span class="year">2026</span>
+            <span class="year">INC</span>
             <div>
               <h3>쿠팡 해킹 — 대규모 개인정보 유출 사고</h3>
               <p class="venue">Incident Analysis · 내부자 위협</p>
@@ -119,7 +121,7 @@
         </li>
         <li>
           <a href="fuzzing/">
-            <span class="year">2026</span>
+            <span class="year">STD</span>
             <div>
               <h3>Fuzzing &amp; Fuzzer</h3>
               <p class="venue">Fuzzing · AFL, AFL++, Jackalope, libFuzzer, Honggfuzz</p>
@@ -131,7 +133,7 @@
         </li>
         <li>
           <a href="injection/">
-            <span class="year">2026</span>
+            <span class="year">STD</span>
             <div>
               <h3>인젝션(Injection)</h3>
               <p class="venue">OWASP Top 10:2025 · A05 Injection</p>
@@ -146,5 +148,6 @@
   </main>
 
   <footer class="footer">© 413.log</footer>
+  <script src="../assets/more.js"></script>
 </body>
 </html>
