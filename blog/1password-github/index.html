@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1Password 깃허브 계정 해킹 및 고객 정보 유출 — 413.log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+  <link rel="icon" href="../../assets/logo.png" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+</head>
+<body>
+  <script src="../../assets/menu.js" data-root="../../"></script>
+
+  <main class="page-wrap">
+    <a class="back" href="../#docs">← 기술문서 목록으로</a>
+
+    <p class="eyebrow display">TECH DOC · INCIDENT ANALYSIS</p>
+    <h1>1Password 깃허브 계정 해킹 및 고객 정보 유출</h1>
+    <p class="lead">직원 GitHub 계정 침해에서 백엔드 서비스까지 이어진 공격 경로</p>
+    <p class="post-date">게시일 <time datetime="2026-12-01">2026.12.01</time></p>
+    <span class="tag">Incident</span><span class="tag">GitHub</span><span class="tag">CI/CD</span>
+
+    <!-- ===== 본문 ===== -->
+    <article class="article">
+
+      <!-- ===== 1 ===== -->
+      <h2>1. 사건 개요</h2>
+      <p>이번 사건은 비밀번호 관리 서비스인 <b>1Password</b>에서 직원의 기업용 GitHub 계정이 침해되고, 이를 통해 소스 코드와 백엔드 시스템에 접근한 뒤 일부 고객 정보가 유출된 사고이다.</p>
+
+      <h3>한눈에 보기</h3>
+      <table class="meta">
+        <tr><th>대상</th><td>1Password (비밀번호 관리 서비스)</td></tr>
+        <tr><th>최초 침해</th><td>직원의 기업용 GitHub 계정</td></tr>
+        <tr><th>피해 범위</th><td>비공개 저장소 소스 코드, CI/CD 시스템, 백엔드 서비스, 일부 고객의 계정 관리 데이터</td></tr>
+        <tr><th>안전했던 것</th><td>고객의 보관함 데이터와 이를 보호하는 암호화 키</td></tr>
+      </table>
+
+      <!-- ===== 2 ===== -->
+      <h2>2. 사고 발생 원인 및 공격 경로</h2>
+      <blockquote>직원 GitHub 계정 침해 → 비공개 저장소 소스 코드 복사 → CI/CD 시스템 접근 → 백엔드 서비스에 악성 코드 삽입 → 고객 계정 관리 데이터 다운로드</blockquote>
+
+      <h3>① 직원 GitHub 계정 침해</h3>
+      <p>공격자가 1Password 직원의 회사 GitHub 계정에 무단 접근하면서 사건이 시작되었다.</p>
+
+      <h3>② 소스 코드 및 백엔드 시스템 침해</h3>
+      <p>공격자는 침해한 GitHub 계정을 이용해 비공개 저장소의 소스 코드를 복사하고 CI/CD 시스템에 접근했다. 또한 백엔드 서비스에 악성 코드를 삽입하여 일부 고객의 계정 관리 데이터를 다운로드했다.</p>
+
+      <!-- ===== 3 ===== -->
+      <h2>3. 주요 보안 문제점</h2>
+
+      <h3>① 일부 고객 관리 데이터 유출</h3>
+      <p>공격자가 백엔드 서비스에서 일부 고객의 행정/관리용 데이터를 다운로드했다.</p>
+      <table class="meta">
+        <tr><th>유출 항목</th><td>
+          <ul>
+            <li>고객 이름, 이메일 주소</li>
+            <li>계정 생성 시간 및 마지막 로그인 시간 등 사용자 식별자</li>
+            <li>공개 키(Public key)</li>
+            <li>SRP(Secure Remote Password) 프로토콜 파라미터</li>
+            <li>이메일 링크용 토큰</li>
+            <li>내부 메타데이터 등</li>
+          </ul>
+        </td></tr>
+        <tr><th>위험</th><td>고객 정보 유출에 따른 2차 피해 가능성 존재</td></tr>
+      </table>
+
+      <h3>② 백엔드 서비스의 무결성 훼손</h3>
+      <p>공격자가 백엔드 서비스에 악성 코드를 삽입함으로써 정상적인 서비스 코드가 변조되고, 이를 통해 고객 계정 관련 데이터가 다운로드되었다. 이는 운영 중인 서비스의 코드 무결성을 검증하고 비정상적인 코드 변경을 탐지하는 보안 통제의 중요성을 보여준다.</p>
+
+      <div class="tldr">
+        <strong>그러나</strong>
+        1Password는 고객의 보관함 데이터와 이를 보호하는 암호화 키가 침해되지 않았다고 밝혔다. 보관함 데이터는 사용자만 보유한 키로 암호화되기 때문에 공격자가 서버에 접근하더라도 보관함 내부의 비밀 정보에 접근할 수 없었다. 또한 유출된 이메일 링크 토큰만으로는 고객 계정에 접근할 수 없으며, 회사는 서비스 가용성과 제품 보안에도 영향이 없었다고 발표했다.
+      </div>
+
+      <!-- ===== 4 ===== -->
+      <h2>4. 대응 방안</h2>
+      <table class="meta">
+        <tr><th>계정 격리 및 권한 즉시 취소</th><td>
+          <ul>
+            <li>침해된 직원 GitHub 계정을 즉시 비활성화한다.</li>
+            <li>탈취된 토큰을 철회(Revoke)하고 내부 자격 증명(Credentials)을 순환(Rotate) 처리한다.</li>
+          </ul>
+        </td></tr>
+        <tr><th>보안 통제 강화 및 서비스 복구</th><td>
+          <ul>
+            <li>GitHub, CI/CD, 엔드포인트 통제 보안 조치를 강화한다.</li>
+            <li>영향을 받은 서비스는 오염되지 않은 클린 버전으로 복구한다.</li>
+          </ul>
+        </td></tr>
+        <tr><th>인증 코드 강화</th><td>초대 및 계정 복구 이메일에 사용되는 인증 코드 길이를 기존 6자리 숫자에서 10자리 문자로 연장한다.</td></tr>
+        <tr><th>고객 통지 및 주의 당부</th><td>
+          <ul>
+            <li>데이터가 영향을 받은 고객에게 개별 통지한다.</li>
+            <li>고객이 필수적으로 수행해야 할 조치는 없으나, 2차 피해 방지를 위해 피싱(Phishing) 시도에 주의할 것을 권고한다.</li>
+          </ul>
+        </td></tr>
+      </table>
+
+      <!-- ===== 5 ===== -->
+      <h2>5. 결론</h2>
+      <p>이번 1Password 해킹 및 고객 정보 유출 사고는 직원의 기업용 GitHub 계정 침해가 소스 코드 저장소와 CI/CD 환경, 백엔드 서비스까지 영향을 미치면서 일부 고객 정보 유출로 이어진 사례이다.</p>
+      <div class="tldr">
+        <strong>핵심</strong>
+        보관함 데이터가 사용자만 보유한 키를 통해 암호화되는 구조 덕분에 보관함 내부의 비밀 정보와 암호화 키는 유출되지 않은 것으로 확인되었다.
+      </div>
+
+      <!-- ===== 6 ===== -->
+      <h2>6. 참고자료</h2>
+      <ol>
+        <li><a href="https://thehackernews.com/2026/11/1password-hacked-customer-data-and.html" target="_blank" rel="noopener">The Hacker News 기사</a></li>
+      </ol>
+    </article>
+  </main>
+
+  <footer class="footer">© 413.log</footer>
+  <script src="../../assets/toc.js"></script>
+</body>
+</html>
