@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아웃룩 추가 기능 악용한 MS 계정 탈취 사건 — 413.log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+  <link rel="icon" href="../../assets/logo.png" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+</head>
+<body>
+  <script src="../../assets/menu.js" data-root="../../"></script>
+
+  <main class="page-wrap">
+    <a class="back" href="../#docs">← 기술문서 목록으로</a>
+
+    <p class="eyebrow display">TECH DOC · INCIDENT ANALYSIS</p>
+    <h1>아웃룩 추가 기능 악용한 MS 계정 탈취 사건</h1>
+    <p class="lead">AgreeToSteal — 방치된 도메인을 가로챈 공급망 공격</p>
+    <p class="post-date">게시일 <time datetime="2026-12-01">2026.12.01</time></p>
+    <span class="tag">Incident</span><span class="tag">Phishing</span><span class="tag">Supply Chain</span>
+
+    <!-- ===== 본문 ===== -->
+    <article class="article">
+
+      <!-- ===== 1 ===== -->
+      <h2>1. 사건 개요</h2>
+      <p>보안 업체 <b>코이 시큐리티(Koi Security)</b>가 포착한 이번 사건은 MS 아웃룩 추가 기능을 악용한 최초의 사례로, <b>‘어그리투 스틸(AgreeToSteal)’</b>로 명명되었다. 공격자들은 약 4,000개 이상의 MS 계정 정보를 탈취했다.</p>
+
+      <h3>한눈에 보기</h3>
+      <table class="meta">
+        <tr><th>사건명</th><td>어그리투 스틸(AgreeToSteal)</td></tr>
+        <tr><th>발견</th><td>코이 시큐리티(Koi Security)</td></tr>
+        <tr><th>악용 대상</th><td>MS 아웃룩 추가 기능 ‘어그리투(AgreeTo)’ (일정 관리 도구)</td></tr>
+        <tr><th>피해 규모</th><td>약 4,000개 이상의 MS 계정 정보 탈취</td></tr>
+      </table>
+
+      <!-- ===== 2 ===== -->
+      <h2>2. 사고 발생 원인</h2>
+
+      <h3>① 개발 중단 및 도메인 방치</h3>
+      <p>공격 대상이 된 일정 관리 도구 ‘어그리투(AgreeTo)’는 정상적인 앱이었으나 2022년 이후 개발자가 관리를 포기한 상태였다.</p>
+
+      <h3>② 버려진 도메인 가로채기</h3>
+      <p>공격자는 개발자가 방치한 버셀(Vercel) 도메인을 가로채어 악성 피싱 페이지로 교체했다.</p>
+
+      <h3>③ 실시간 콘텐츠 로딩 메커니즘 악용</h3>
+      <p>아웃룩 추가 기능은 <b>매니페스트(Manifest) 파일에 적힌 URL의 콘텐츠를 실시간으로 불러오는 구조</b>를 가지고 있어, 공격자가 도메인 소유권만 확보하면 피싱 공격이 가능한 점을 노렸다.</p>
+
+      <!-- ===== 3 ===== -->
+      <h2>3. 주요 보안 문제점</h2>
+      <table class="meta">
+        <tr><th>MS 스토어의 사후 모니터링 부재</th><td>MS 스토어는 앱 최초 등록 시에만 검사를 진행하고, 이후 해당 URL이 제공하는 실시간 콘텐츠 변화를 모니터링하지 않는 맹점이 있었다.</td></tr>
+        <tr><th>추가 기능의 권한 악용 및 정보 유출 위험</th><td>Outlook 추가 기능인 AgreeTo는 이메일 항목을 읽고 수정할 수 있는 <code>ReadWriteItem</code> 권한을 보유하고 있었다. 공격자는 추가 기능에 삽입된 가짜 로그인 창을 통해 사용자의 비밀번호를 탈취하고, 텔레그램 봇 API를 이용해 정보를 외부로 전송하는 방식으로 공격을 수행했다. 이는 추가 기능에 부여된 권한과 악성 콘텐츠가 결합할 경우 사용자 계정 및 이메일 정보가 유출될 위험이 있음을 보여준다.</td></tr>
+        <tr><th>소프트웨어 생태계 전반의 고질적 문제</th><td>이러한 공격 양상은 아웃룩에만 국한되지 않고 VS Code 확장 프로그램, npm 패키지 등 개발 및 앱 생태계 전반에서 나타나는 구조적인 취약점이다.</td></tr>
+      </table>
+
+      <!-- ===== 4 ===== -->
+      <h2>4. 대응 방안</h2>
+      <table class="meta">
+        <tr><th>실시간 콘텐츠 변화 재검토</th><td>플랫폼 사업자는 서명된 매니페스트만 신뢰할 것이 아니라, 외부 URL에서 불러오는 실시간 콘텐츠의 변화도 지속적으로 재검토해야 한다.</td></tr>
+        <tr><th>자동 보안 경고 메커니즘 도입</th><td>앱의 도메인 소유권이 변경되거나 오랫동안 업데이트가 없는 앱에 대해 사용자 및 관리자에게 자동으로 보안 경고를 띄우는 시스템이 필요하다.</td></tr>
+        <tr><th>미사용 및 방치 앱 정리</th><td>사용하지 않거나 관리가 중단된 3rd-party 추가 기능 및 확장 프로그램을 주기적으로 점검하고 제거해야 한다.</td></tr>
+      </table>
+
+      <!-- ===== 5 ===== -->
+      <h2>5. 결론</h2>
+      <p>이번 사건은 정상적으로 배포된 소프트웨어라도 개발자의 관리 중단과 도메인 방치 등으로 인해 공격에 악용될 수 있음을 보여주는 사례이다. 특히 Outlook 추가 기능이 외부 URL의 콘텐츠를 실시간으로 불러오는 구조와 추가 기능에 부여된 권한이 결합하면서 사용자 계정 정보 탈취 및 이메일 정보 유출 위험으로 이어졌다. 이는 앱을 최초 등록할 때의 보안 검증만으로는 이후 발생할 수 있는 보안 위협을 충분히 예방하기 어렵다는 점을 시사한다.</p>
+      <div class="tldr">
+        <strong>핵심</strong>
+        궁극적으로 이번 사건은 개별 앱의 보안뿐만 아니라 앱을 배포하고 관리하는 플랫폼과 외부 개발 생태계 전반의 지속적인 보안 관리가 중요하다는 점을 보여준다.
+      </div>
+
+      <!-- ===== 6 ===== -->
+      <h2>6. 참고자료</h2>
+      <ol>
+        <li><a href="https://www.boannews.com/news/articleView.html?idxno=142224" target="_blank" rel="noopener">보안뉴스 기사</a></li>
+      </ol>
+    </article>
+  </main>
+
+  <footer class="footer">© 413.log</footer>
+  <script src="../../assets/toc.js"></script>
+</body>
+</html>
